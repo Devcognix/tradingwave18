@@ -93,7 +93,7 @@ export function Hero() {
       <section className="relative -mt-[4.5rem] overflow-hidden bg-navy text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.5] [background-image:linear-gradient(rgba(255,255,255,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.035)_1px,transparent_1px)] [background-size:88px_88px]" />
         <div className="relative mx-auto max-w-[1440px] px-5 pb-40 pt-36 md:px-8 lg:pb-48 lg:pt-44">
-          <div className="grid gap-14 lg:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] lg:gap-14">
+          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] lg:gap-14">
             <div>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.1 }}
                 className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/50">Indian &amp; global markets</motion.div>
@@ -110,7 +110,7 @@ export function Hero() {
                 <Link href="/signup" className="btn-outline-light h-12 px-6">Create a free account</Link>
               </motion.div>
             </div>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay: 0.3 }} className="lg:pt-2">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay: 0.3 }} className="min-w-0 lg:pt-2">
               <HeroChart />
             </motion.div>
           </div>
