@@ -17,7 +17,7 @@ export function Wordmark({ className = "" }: { className?: string }) {
   return <span className={`font-display text-[14px] font-semibold uppercase leading-none !tracking-[0.2em] ${className}`}>TradingWave</span>;
 }
 
-const UP = "#22B573", DN = "#E5484D";
+const UP = "#36F33C", DN = "#8C1E13";
 const N = 9, VW = 48, VH = 32, BW = 3.2, M = 2, GAP = (VW - 2 * M - N * BW) / (N - 1), A = 8.5, WICK = 2.6, MINB = 2.2;
 function candles(t: number) {
   const c = Array.from({ length: N + 1 }, (_, k) => VH / 2 - A * Math.sin(2 * Math.PI * ((k - 1) / N) - 2 * Math.PI * t));
