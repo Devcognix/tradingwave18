@@ -5,7 +5,7 @@ import { Providers } from "./providers";
 import { themeInitScript } from "@/lib/theme";
 import { SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
 
-/* Inter for text, Inter Tight for display, Instrument Serif italic for the occasional accent word, Plex Mono for
+/* Inter for text, Inter Tight for display, Plex Mono for
    labels and code. All SIL Open Font License 1.1, self-hosted from @fontsource. */
 const sans = localFont({
   src: [
@@ -21,13 +21,6 @@ const sansExt = localFont({
 const display = localFont({
   src: [{ path: "../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2", weight: "100 900", style: "normal" }],
   variable: "--font-display", display: "swap", fallback: ["system-ui", "sans-serif"],
-});
-const serif = localFont({
-  src: [
-    { path: "../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
-    { path: "../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
-  ],
-  variable: "--font-serif", display: "swap", fallback: ["Georgia", "Times New Roman", "serif"],
 });
 const mono = localFont({
   src: [{ path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" }],
@@ -62,7 +55,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${sans.variable} ${sansExt.variable} ${display.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${sans.variable} ${sansExt.variable} ${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

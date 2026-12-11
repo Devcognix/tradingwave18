@@ -18,5 +18,5 @@ export function SmoothScroll() {
     on(); window.addEventListener("scroll", on, { passive: true });
     return () => { cancelAnimationFrame(raf); lenis?.destroy(); window.removeEventListener("scroll", on); };
   }, []);
-  return <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[-1px] h-px origin-left bg-gold" style={{ transform: `scaleX(${p})` }} />;
+  return <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[-1px] h-px origin-left bg-fg/60" style={{ transform: `scaleX(${p})` }} />;
 }

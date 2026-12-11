@@ -72,7 +72,7 @@ export function SectionHead({ eyebrow, title, sub, align = "left", action, index
   return (
     <div>
       <div className="flex items-center gap-4">
-        <span className="eyebrow whitespace-nowrap">{index ? <><span className="text-gold">{index}</span><span className="mx-2 opacity-40">/</span></> : null}{eyebrow}</span>
+        <span className="eyebrow whitespace-nowrap">{index ? <><span className="text-fg">{index}</span><span className="mx-2 opacity-40">/</span></> : null}{eyebrow}</span>
         <motion.span className="h-px flex-1 origin-left bg-line" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EASE }} />
       </div>
       <div className={cn("mt-6 flex flex-col gap-5 md:flex-row md:items-end md:justify-between", align === "center" && "md:flex-col md:items-start")}>

@@ -10,7 +10,7 @@ export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; t
   return (
     <section className="relative border-b border-line">
       <div className="mx-auto max-w-[1440px] px-5 pb-12 pt-16 md:px-8 md:pb-16 md:pt-24">
-        <div className="flex items-center gap-4"><span className="eyebrow text-gold">{eyebrow}</span><span className="h-px w-16 bg-gold/50" /></div>
+        <div className="flex items-center gap-4"><span className="eyebrow">{eyebrow}</span><span className="h-px w-16 bg-line" /></div>
         <SplitReveal as="h1" immediate delay={0.1} stagger={0.035} text={title} className="mt-6 block max-w-5xl font-display text-[2.2rem] font-medium leading-[1.06] tracking-[-0.032em] md:text-[3.5rem]" />
         {sub && <p className="mt-6 max-w-3xl animate-fade-up text-[1rem] leading-relaxed text-muted [animation-delay:.5s] md:text-[1.06rem]">{sub}</p>}
         {children && <div className="mt-8 animate-fade-up [animation-delay:.7s]">{children}</div>}

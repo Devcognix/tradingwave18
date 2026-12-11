@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { memo, useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { memo } from "react";
+import { motion } from "framer-motion";
+import { HeroChart } from "./HeroChart";
 import { CountUp, EASE, SplitReveal, reveal } from "@/components/home/Kinetic";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/format";
@@ -87,52 +88,43 @@ const STATS: { n: number; label: string; suffix?: string }[] = [
 ];
 
 export function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1.06, 1.14]);
-  const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
   return (
     <>
-      <section ref={ref} className="grain relative -mt-[4.5rem] overflow-hidden bg-navy text-white [--gold:217_183_126]">
-        <motion.div aria-hidden="true" className="absolute inset-0" style={{ y, scale }}>
-          <picture>
-            <source media="(max-width: 900px)" srcSet={`${base}/hero-tower-960.webp`} />
-            <img src={`${base}/hero-tower.webp`} alt="" className="h-full w-full object-cover object-[70%_50%]" fetchPriority="high" />
-          </picture>
-        </motion.div>
-        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,15,31,0.94)_0%,rgba(5,15,31,0.78)_38%,rgba(5,15,31,0.25)_75%,rgba(5,15,31,0.35)_100%)]" />
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#050F1F] to-transparent" />
-
-        <motion.div style={{ opacity: fade }} className="relative mx-auto flex min-h-[92vh] max-w-[1440px] flex-col justify-end px-5 pb-44 pt-36 md:px-8 lg:min-h-[100vh] lg:pb-52">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay: 0.1 }} className="flex items-center gap-3">
-            <span className="h-px w-10 bg-[#D9B77E]" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#D9B77E]">NSE · BSE · Global · Crypto</span>
-          </motion.div>
-          <h1 className="mt-7 max-w-5xl font-display text-[2.7rem] font-medium leading-[1.02] tracking-[-0.035em] sm:text-[3.6rem] lg:text-[5.4rem]">
-            <SplitReveal immediate delay={0.25} text="Precision market data." className="block" />
-            <SplitReveal immediate delay={0.55} text="*Disciplined* trading." className="block text-white/90" />
-          </h1>
-          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE, delay: 1.05 }}
-            className="mt-7 max-w-xl text-[1.02rem] leading-relaxed text-white/70">
-            Indian and world markets with the source signed on every price. Test your rules on real history, rehearse them with paper capital, and ask WaveAI about the same data.
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE, delay: 1.2 }} className="mt-9 flex flex-wrap gap-3">
-            <Link href="/markets" className="btn-gold h-12 px-6">Open the markets <ArrowRight size={15} /></Link>
-            <Link href="/signup" className="btn-outline-light h-12 px-6">Create a free account</Link>
-          </motion.div>
-          <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay: 1.45 }}
-            className="mt-14 grid max-w-4xl grid-cols-2 gap-y-6 border-t border-white/15 pt-7 sm:grid-cols-4">
+      <section className="relative -mt-[4.5rem] overflow-hidden bg-navy text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.5] [background-image:linear-gradient(rgba(255,255,255,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.035)_1px,transparent_1px)] [background-size:88px_88px]" />
+        <div className="relative mx-auto max-w-[1440px] px-5 pb-40 pt-36 md:px-8 lg:pb-48 lg:pt-44">
+          <div className="grid gap-14 lg:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] lg:gap-14">
+            <div>
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.1 }}
+                className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/50">Indian &amp; global markets</motion.div>
+              <h1 className="mt-7 font-display text-[2.6rem] font-medium leading-[1.03] tracking-[-0.035em] sm:text-[3.4rem] lg:text-[3.2rem] xl:text-[3.9rem] 2xl:text-[4.2rem]">
+                <SplitReveal immediate delay={0.2} text="Precision market data." className="block" />
+                <SplitReveal immediate delay={0.45} text="Disciplined trading." className="block text-[#8E9BB0]" />
+              </h1>
+              <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE, delay: 0.9 }}
+                className="mt-7 max-w-md text-[1.02rem] leading-relaxed text-white/65">
+                Indian and world markets with the source on every price. Test rules on real history, rehearse them with paper capital, and ask WaveAI about the same data.
+              </motion.p>
+              <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE, delay: 1.05 }} className="mt-9 flex flex-wrap gap-3">
+                <Link href="/markets" className="btn-light h-12 px-6">Open the markets <ArrowRight size={15} /></Link>
+                <Link href="/signup" className="btn-outline-light h-12 px-6">Create a free account</Link>
+              </motion.div>
+            </div>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay: 0.3 }} className="lg:pt-2">
+              <HeroChart />
+            </motion.div>
+          </div>
+          <motion.dl initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay: 1.3 }}
+            className="mt-16 grid grid-cols-2 gap-y-6 border-t border-white/10 pt-7 sm:grid-cols-4">
             {STATS.map((s) => (
               <div key={s.label} className="pr-4">
                 <dt className="sr-only">{s.label}</dt>
-                <dd className="font-display text-[2.1rem] font-medium leading-none tracking-[-0.03em] md:text-[2.6rem]"><CountUp to={s.n} suffix={s.suffix} /></dd>
-                <dd className="mt-2 text-[12.5px] text-white/55">{s.label}</dd>
+                <dd className="font-display text-[2rem] font-medium leading-none tracking-[-0.03em] md:text-[2.4rem]"><CountUp to={s.n} suffix={s.suffix} /></dd>
+                <dd className="mt-2 text-[12.5px] text-white/50">{s.label}</dd>
               </div>
             ))}
           </motion.dl>
-        </motion.div>
+        </div>
       </section>
 
       <section className="relative z-10 -mt-32 pb-6">
@@ -141,7 +133,7 @@ export function Hero() {
             <MarketBoard />
           </motion.div>
           <div className="lg:pt-40">
-            <div className="eyebrow"><span className="text-gold">00</span><span className="mx-2 opacity-40">/</span>At a glance</div>
+            <div className="eyebrow"><span className="text-fg">00</span><span className="mx-2 opacity-40">/</span>At a glance</div>
             <dl className="mt-5 border-t border-line text-[13.5px]">
               {FACTS.map(([k, v], i) => (
                 <motion.div key={k} {...reveal} transition={{ ...reveal.transition, delay: i * 0.07 }} className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-line py-3.5">

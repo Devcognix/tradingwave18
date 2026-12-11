@@ -19,9 +19,9 @@ export function Manifesto() {
   return (
     <section className="relative py-24 md:py-32">
       <div className="mx-auto max-w-[1440px] px-5 md:px-8">
-        <div className="eyebrow"><span className="text-gold">01</span><span className="mx-2 opacity-40">/</span>Introduction</div>
+        <div className="eyebrow"><span className="text-fg">01</span><span className="mx-2 opacity-40">/</span>Introduction</div>
         <SplitReveal as="p" stagger={0.022} className="mt-8 block max-w-[62rem] font-display text-[1.7rem] font-normal leading-[1.22] tracking-[-0.02em] text-fg md:text-[2.55rem]"
-          text="TradingWave brings Indian and world markets onto one quiet board, signs every price with its *source*, and gives you the instruments to test an idea before a single rupee is at risk." />
+          text="TradingWave brings Indian and world markets onto one quiet board, and signs every price with its source. *It gives you the instruments to test an idea before a single rupee is at risk.*" />
         <div className="mt-14 grid gap-10 md:grid-cols-[1fr_1fr] md:gap-16">
           <motion.p {...reveal} className="max-w-lg text-[1rem] leading-relaxed text-muted">Prices come through a scheduled pipeline with a chain of fallback sources, each answer recorded. Strategies run on the same bars, with brokerage, STT, GST, stamp duty and slippage priced in. Nothing is decorated, and nothing is invented.</motion.p>
           <motion.ol {...reveal} transition={{ ...reveal.transition, delay: 0.15 }} className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
@@ -72,7 +72,7 @@ export function Insights() {
   const picks = ["backtesting-pitfalls", "options-basics", "position-sizing", "reading-rsi"].map((s) => ARTICLES.find((a) => a.slug === s)!);
   return (
     <Section id="insights">
-      <SectionHead index="07" eyebrow="Facts and education" title="What the data says today, and *how to read it.*"
+      <SectionHead index="07" eyebrow="Facts and education" title="What the data says today. *How to read it.*"
         sub="Facts on the left are computed from the same feeds as the board above. The articles explain concepts. We do not publish buy or sell calls."
         action={<Link href="/learn" className="btn-ghost h-9 shrink-0">All articles <ArrowRight size={14} /></Link>} />
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
@@ -120,7 +120,7 @@ const TOOLS: { href: string; name: string; what: string; status: string }[] = [
 export function PlatformIntro() {
   return (
     <Section id="platform">
-      <SectionHead index="08" eyebrow="Platform" title="Write a rule. Test it. *Then* practise it."
+      <SectionHead index="08" eyebrow="Platform" title="Write a rule. Test it. *Then practise it.*"
         sub="The tools behind the market pages. Live order placement stays switched off until the SEBI retail-algo review, exchange approval and broker empanelment are complete."
         action={<Link href="/platform" className="btn-ghost h-9 shrink-0">Platform overview <ArrowRight size={14} /></Link>} />
       <div className="mt-12 border-b border-line">
@@ -133,7 +133,7 @@ export function PlatformIntro() {
                 <span className="font-display text-[1.35rem] font-medium tracking-[-0.02em] transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-2">{t.name}</span>
                 <span className="max-w-xl text-[14.5px] leading-relaxed text-muted">{t.what}</span>
                 <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-subtle md:text-right">{t.status}</span>
-                <ArrowUpRight size={18} className="hidden self-center text-subtle transition-all duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-gold md:block" />
+                <ArrowUpRight size={18} className="hidden self-center text-subtle transition-all duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg md:block" />
               </Link>
             </motion.li>
           ))}
@@ -160,7 +160,7 @@ const WHY: [string, string][] = [
 export function WhyTradingWave() {
   return (
     <Section id="why">
-      <SectionHead index="09" eyebrow="How it is built" title="Checks you can *verify.*" />
+      <SectionHead index="09" eyebrow="How it is built" title="Built to be checked, *not trusted.*" />
       <div className="mt-12 grid gap-5 md:grid-cols-3">
         {WHY.map(([t, d], i) => (
           <motion.div key={t} {...reveal} transition={{ ...reveal.transition, delay: i * 0.1 }} className="card-lux p-8">
@@ -177,19 +177,17 @@ export function WhyTradingWave() {
 
 /* ---------------------------------------------------------------- CTA */
 export function FinalCta() {
-  const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
   return (
-    <section className="grain relative overflow-hidden bg-navy text-white [--gold:217_183_126]">
-      <img src={`${base}/hero-tower-960.webp`} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-25" loading="lazy" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#050F1F] via-[#050F1F]/90 to-[#050F1F]/60" />
+    <section className="relative overflow-hidden bg-navy text-white [--subtle:142_155_176]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.035)_1px,transparent_1px)] [background-size:88px_88px]" />
       <div className="relative mx-auto flex max-w-[1440px] flex-col gap-10 px-5 py-28 md:px-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-3xl">
-          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#D9B77E]">10 / Begin</div>
-          <SplitReveal as="h2" className="mt-6 block font-display text-[2.4rem] font-medium leading-[1.04] tracking-[-0.035em] md:text-[4rem]" text="Begin with a *free* account." />
+          <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/50">10 / Begin</div>
+          <SplitReveal as="h2" className="mt-6 block font-display text-[2.4rem] font-medium leading-[1.04] tracking-[-0.035em] md:text-[4rem]" text="Start free. *No card required.*" />
           <motion.p {...reveal} className="mt-5 max-w-xl text-[1rem] leading-relaxed text-white/65">Market pages, the backtest lab, paper trading and WaveAI. No card required; two-factor sign-in available.</motion.p>
         </div>
         <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 1, ease: EASE, delay: 0.3 }} className="flex shrink-0 flex-wrap gap-3">
-          <Link href="/signup" className="btn-gold h-12 px-6">Create a free account <ArrowRight size={15} /></Link>
+          <Link href="/signup" className="btn-light h-12 px-6">Create a free account <ArrowRight size={15} /></Link>
           <Link href="/pricing" className="btn-outline-light h-12 px-6">See pricing</Link>
         </motion.div>
       </div>
