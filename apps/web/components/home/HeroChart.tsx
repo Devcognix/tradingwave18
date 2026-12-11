@@ -21,7 +21,6 @@ const MARKETS = [
   { id: "FTSE", name: "FTSE 100", venue: "LSE", group: "Europe" },
 ] as const;
 const IDS = MARKETS.map((m) => m.id);
-const DWELL = 7000;
 const W = 1000, H = 420, PAD_T = 30, PAD_B = 34;
 
 function geometry(r: BarsResponse | undefined) {
@@ -43,7 +42,8 @@ function geometry(r: BarsResponse | undefined) {
   return { b, xy, line, area: `${line} L${W},${H} L0,${H} Z`, ticks, y, months, first: cs[0], lastC: cs[cs.length - 1], decimals: r!.decimals, source: r!.source };
 }
 
-/** The hero chart: a year of daily closes for each connected market, rotating on its own. Hover pauses; click picks one. */
+/** The hero: every connected market on a slowly turning ring around the TradingWave hub. Data pulses run along each
+    connector into the centre, which shows the selected market's live price and its year of closes. Hover pauses; click picks. */
 export function HeroChart() {
   useMarketSubscription(IDS as unknown as string[]);
   const quotes = useQuotes(IDS as unknown as string[]);
@@ -51,115 +51,103 @@ export function HeroChart() {
   const [bars, setBars] = useState<Record<string, BarsResponse>>({});
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [hi, setHi] = useState<number | null>(null);
-  const started = useRef(Date.now());
-  const [tick, setTick] = useState(0);
-  const rail = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = rail.current, b = el?.children[idx] as HTMLElement | undefined;
-    if (el && b) el.scrollTo({ left: Math.max(0, b.offsetLeft - el.clientWidth / 2 + b.clientWidth / 2), behavior: "smooth" });
-  }, [idx]);
+  const [rot, setRot] = useState(0);
+  const last = useRef(0), sinceSwitch = useRef(0);
 
   useEffect(() => {
     IDS.forEach((id) => mget<BarsResponse>(`/market/bars?id=${id}&tf=1d&limit=250`).then((r) => setBars((p) => ({ ...p, [id]: r }))).catch(() => {}));
   }, []);
 
-  const ready = IDS.filter((id) => (bars[id]?.bars.length ?? 0) >= 10);
-  // advance through markets that have data
   useEffect(() => {
-    if (paused || reduce || ready.length < 2) return;
-    started.current = Date.now();
-    const t = setInterval(() => {
-      const p = (Date.now() - started.current) / DWELL;
-      if (p >= 1) {
-        started.current = Date.now(); setHi(null);
-        setIdx((i) => { for (let k = 1; k <= IDS.length; k++) { const n = (i + k) % IDS.length; if ((bars[IDS[n]]?.bars.length ?? 0) >= 10) return n; } return i; });
+    if (reduce) return;
+    let raf = 0;
+    const loop = (now: number) => {
+      const dt = last.current ? Math.min(64, now - last.current) : 16; last.current = now;
+      if (!paused) {
+        setRot((r) => (r + dt * 0.006) % 360);
+        sinceSwitch.current += dt;
+        if (sinceSwitch.current > 4200) {
+          sinceSwitch.current = 0;
+          setIdx((i) => { for (let k = 1; k <= IDS.length; k++) { const n = (i + k) % IDS.length; if ((bars[IDS[n]]?.bars.length ?? 0) >= 10) return n; } return i; });
+        }
       }
-      setTick((x) => x + 1);
-    }, 100);
-    return () => clearInterval(t);
-  }, [paused, reduce, ready.length, bars, idx]);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); last.current = 0; };
+  }, [paused, reduce, bars]);
 
-  const m = MARKETS[idx];
-  const q = quotes[idx];
+  const m = MARKETS[idx], q = quotes[idx];
   const g = useMemo(() => geometry(bars[m.id]), [bars, m.id]);
   const live = q && q.price !== null;
-  const span = g ? ((g.lastC - g.first) / g.first) * 100 : null;
-  const since = g ? new Date(g.b[0].t * 1000).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "";
-  const pt = g && hi !== null ? g.b[hi] : null;
-  const progress = paused || reduce ? 0 : Math.min(1, (Date.now() - started.current) / DWELL);
-  void tick;
+  const price = live ? fmtPrice(q!.price, q!.decimals) : g ? fmtPrice(g.lastC, g.decimals) : null;
+  const up = (q?.change ?? 0) >= 0;
+  const n = MARKETS.length, R = 41; // ring radius as % of the box
 
   return (
-    <div className="relative" onMouseEnter={() => setPaused(true)} onMouseLeave={() => { setPaused(false); setHi(null); }}>
-      {/* connected markets rail */}
-      <div ref={rail} className="-mx-1 mb-7 flex gap-1 overflow-x-auto pb-1 [mask-image:linear-gradient(90deg,#000_88%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Markets">
+    <div className="relative mx-auto aspect-square w-[80%] max-w-[600px] select-none sm:w-full" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+        <defs>
+          <radialGradient id="hubGlow"><stop offset="0" stopColor="#fff" stopOpacity=".10" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="30" fill="url(#hubGlow)" />
+        <circle cx="50" cy="50" r="21" fill="#0B1B33" fillOpacity=".55" stroke="#fff" strokeOpacity=".16" strokeWidth=".2" />
+        <circle cx="50" cy="50" r={R} fill="none" stroke="#fff" strokeOpacity=".12" strokeWidth=".18" />
+        <circle cx="50" cy="50" r={R - 6} fill="none" stroke="#fff" strokeOpacity=".07" strokeWidth=".15" strokeDasharray=".5 1.4"
+          transform={`rotate(${-rot * 1.6} 50 50)`} />
+        <circle cx="50" cy="50" r={R + 5} fill="none" stroke="#fff" strokeOpacity=".05" strokeWidth=".15" strokeDasharray="6 3 1 3"
+          transform={`rotate(${rot * 0.8} 50 50)`} />
         {MARKETS.map((mk, i) => {
-          const on = i === idx, has = (bars[mk.id]?.bars.length ?? 0) >= 10, qq = quotes[i];
-          const up = (qq?.change ?? 0) >= 0;
+          const a = ((i / n) * 360 + rot - 90) * (Math.PI / 180), x = 50 + R * Math.cos(a), y = 50 + R * Math.sin(a);
+          const on = i === idx, qq = quotes[i], dn = (qq?.change ?? 0) < 0;
+          const hx = 50 + 21 * Math.cos(a), hy = 50 + 21 * Math.sin(a);
+          const col = dn ? "#8C1E13" : "#36F33C";
           return (
-            <button key={mk.id} role="tab" aria-selected={on} disabled={!has}
-              onClick={() => { setIdx(i); setHi(null); started.current = Date.now(); }}
-              className={`group relative shrink-0 overflow-hidden px-3 pb-2.5 pt-2 text-left transition-colors duration-300 disabled:opacity-30 ${on ? "bg-white/[0.07]" : "hover:bg-white/[0.04]"}`}>
-              <span className="flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-white/40">
-                <span className={`h-1 w-1 rounded-full ${qq?.status === "live" ? "bg-[#5FD3A1]" : "bg-white/40"}`} />{mk.venue}
-              </span>
-              <span className={`mt-1 block whitespace-nowrap text-[12.5px] font-medium ${on ? "text-white" : "text-white/60 group-hover:text-white/85"}`}>{mk.name}</span>
-              <span className={`num block text-[10.5px] ${up ? "text-[#5FD3A1]" : "text-[#F2707B]"} ${qq?.change_pct == null ? "opacity-0" : ""}`}>{fmtPct(qq?.change_pct)}</span>
-              <span className="absolute inset-x-0 bottom-0 h-px bg-white/10" />
-              {on && <span className="absolute bottom-0 left-0 h-px bg-white" style={{ width: paused || reduce ? "100%" : `${progress * 100}%` }} />}
-            </button>
+            <g key={mk.id}>
+              <line x1={hx} y1={hy} x2={x} y2={y} stroke="#fff" strokeOpacity={on ? 0.45 : 0.08} strokeWidth={on ? 0.22 : 0.14} />
+              {!reduce && (
+                <circle r={on ? 0.75 : 0.45} fill={on ? "#fff" : col}>
+                  <animateMotion dur={`${2.2 + (i % 4) * 0.45}s`} repeatCount="indefinite" path={`M${x.toFixed(2)},${y.toFixed(2)} L${hx.toFixed(2)},${hy.toFixed(2)}`} />
+                  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.8;1" dur={`${2.2 + (i % 4) * 0.45}s`} repeatCount="indefinite" />
+                </circle>
+              )}
+            </g>
           );
         })}
-      </div>
+        {/* the hub's year of closes */}
+        {g && (
+          <g transform="translate(38 58.5) scale(.024 .019)" className="max-sm:hidden">
+            <motion.path key={m.id} d={g.line} fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth="1.4" vectorEffect="non-scaling-stroke"
+              initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, ease: EASE }} />
+          </g>
+        )}
+      </svg>
 
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-white/10 pb-5">
+      {/* nodes */}
+      {MARKETS.map((mk, i) => {
+        const a = ((i / n) * 360 + rot - 90) * (Math.PI / 180), x = 50 + R * Math.cos(a), y = 50 + R * Math.sin(a);
+        const on = i === idx, qq = quotes[i], has = (bars[mk.id]?.bars.length ?? 0) >= 10, dn = (qq?.change ?? 0) < 0;
+        return (
+          <button key={mk.id} disabled={!has} onClick={() => { setIdx(i); sinceSwitch.current = 0; }}
+            className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border px-1.5 py-1 text-center sm:px-2.5 sm:py-1.5 backdrop-blur-sm transition-[background,border-color,transform] duration-300 disabled:opacity-40 ${on ? "scale-110 border-white/60 bg-white/[0.12]" : "border-white/15 bg-[#0B1B33]/80 hover:border-white/40"}`}
+            style={{ left: `${x}%`, top: `${y}%` }} aria-pressed={on} aria-label={`${mk.name}, ${mk.venue}`}>
+            <span className="block font-mono text-[7.5px] uppercase tracking-[0.16em] text-white/45 sm:text-[8.5px]">{mk.venue}</span>
+            <span className={`block text-[10px] font-medium leading-tight sm:text-[11.5px] ${on ? "text-white" : "text-white/75"}`}>{mk.name}</span>
+            <span className={`num block text-[10px] ${dn ? "text-[#E0584C]" : "text-[#36F33C]"} ${qq?.change_pct == null ? "opacity-0" : ""}`}>{fmtPct(qq?.change_pct)}</span>
+          </button>
+        );
+      })}
+
+      {/* hub */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 w-[44%] -translate-x-1/2 -translate-y-1/2 text-center">
         <AnimatePresence mode="wait">
-          <motion.div key={m.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.45, ease: EASE }}>
-            <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/45">
-              {m.name} · {m.group} · {pt ? new Date(pt.t * 1000).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "Last"}
-            </div>
-            <div className="num mt-2 font-display text-[2.4rem] font-medium leading-none tracking-[-0.03em] md:text-[3rem]">
-              {pt ? fmtPrice(pt.c, g!.decimals) : live ? fmtPrice(q!.price, q!.decimals) : g ? fmtPrice(g.lastC, g.decimals) : <span className="inline-block h-10 w-56 animate-pulse rounded-sm bg-white/10 align-middle" />}
-            </div>
+          <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4, ease: EASE }}>
+            <div className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/45">{m.venue} · {m.group}</div>
+            <div className="mt-1 text-[11px] font-medium text-white/85 sm:mt-1.5 sm:text-[13px]">{m.name}</div>
+            <div className="num mt-1 font-display text-[1.15rem] font-medium leading-none tracking-[-0.03em] sm:text-[2.1rem]">{price ?? "—"}</div>
+            <div className={`num mt-1.5 text-[12px] ${up ? "text-[#36F33C]" : "text-[#E0584C]"}`}>{live && q!.change !== null ? `${fmtChange(q!.change, q!.decimals)} (${fmtPct(q!.change_pct)})` : ""}</div>
           </motion.div>
         </AnimatePresence>
-        <dl className="flex gap-8 text-[13px]">
-          <div><dt className="text-white/45">Day</dt><dd className={`num mt-1 ${live && (q!.change ?? 0) < 0 ? "text-[#F2707B]" : "text-[#5FD3A1]"}`}>{live && q!.change !== null ? `${fmtChange(q!.change, q!.decimals)} (${fmtPct(q!.change_pct)})` : "—"}</dd></div>
-          <div><dt className="text-white/45">Since {since || "—"}</dt><dd className={`num mt-1 ${span !== null && span < 0 ? "text-[#F2707B]" : "text-[#5FD3A1]"}`}>{span !== null ? fmtPct(span) : "—"}</dd></div>
-          <div className="hidden sm:block"><dt className="text-white/45">Source</dt><dd className="mt-1 max-w-[13rem] truncate text-white/75">{g?.source ?? q?.source ?? "—"}</dd></div>
-        </dl>
-      </div>
-
-      <div className="relative mt-2 h-[240px] [--pr:0px] md:h-[300px] md:pr-14 md:[--pr:3.5rem]">
-        {g ? (
-          <svg key={m.id} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="h-full w-full cursor-crosshair overflow-visible" role="img"
-            aria-label={`${m.name} daily closes over the last ${g.b.length} sessions`}
-            onPointerMove={(e) => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); setHi(Math.max(0, Math.min(g.b.length - 1, Math.round(((e.clientX - r.left) / r.width) * (g.b.length - 1))))); }}
-            onPointerLeave={() => setHi(null)}>
-            <defs><linearGradient id="heroArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".10" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
-            {g.ticks.map((t, i) => <line key={i} x1="0" x2={W} y1={g.y(t)} y2={g.y(t)} stroke="#fff" strokeOpacity=".07" vectorEffect="non-scaling-stroke" />)}
-            <motion.path d={g.area} fill="url(#heroArea)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay: 1 }} />
-            <motion.path d={g.line} fill="none" stroke="#fff" strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeLinejoin="round"
-              initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.8, ease: EASE, delay: 0.1 }} />
-            {hi !== null && <line x1={g.xy[hi][0]} x2={g.xy[hi][0]} y1="0" y2={H} stroke="#fff" strokeOpacity=".35" vectorEffect="non-scaling-stroke" strokeDasharray="3 4" />}
-          </svg>
-        ) : <div className="h-full w-full animate-pulse bg-white/[0.03]" />}
-        {g && (
-          <>
-            <motion.span key={`dot-${m.id}`} initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: reduce ? 0 : 1.8, duration: 0.5 }}
-              className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white"
-              style={{ left: `calc(${(hi ?? g.xy.length - 1) / (g.xy.length - 1)} * (100% - var(--pr)))`, top: `${(g.xy[hi ?? g.xy.length - 1][1] / H) * 100}%` }}>
-              {hi === null && <span className="absolute inset-0 animate-ping rounded-full bg-white/60" />}
-            </motion.span>
-            <div className="pointer-events-none absolute inset-y-0 right-0 hidden flex-col justify-between py-[3%] text-right font-mono text-[10.5px] text-white/35 md:flex">
-              {[...g.ticks].reverse().map((t, i) => <span key={i} className="num">{fmtPrice(t, g.decimals > 2 ? 2 : 0)}</span>)}
-            </div>
-            <div className="pointer-events-none absolute bottom-0 left-0 right-0 hidden font-mono text-[10.5px] text-white/35 md:right-14 md:block">
-              {g.months.map((mo) => <span key={mo.x} className="absolute -translate-x-1/2" style={{ left: `${(mo.x / W) * 100}%` }}>{mo.label}</span>)}
-            </div>
-          </>
-        )}
       </div>
     </div>
   );
