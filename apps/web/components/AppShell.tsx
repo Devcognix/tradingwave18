@@ -6,7 +6,7 @@ import {
   Activity, Bot, Building2, CandlestickChart, ChevronsLeft, CreditCard, FlaskConical, LayoutDashboard, LogOut, Menu,
   PlugZap, RadioTower, ScrollText, Settings, Shield, SlidersHorizontal, Users, Wallet, Workflow, Wrench, X,
 } from "lucide-react";
-import { Logo, LogoMark } from "./Logo";
+import { Logo, CandleMark } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { FeedPill } from "./market/FeedPill";
 import { ApiBanner } from "./ApiBanner";
@@ -153,7 +153,7 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
       {/* Desktop sidebar */}
       <aside className={cn("sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-surface transition-[width] lg:flex", collapsed ? "w-[68px]" : "w-60")}>
         <div className={cn("flex h-14 items-center border-b border-line px-4", collapsed ? "justify-center" : "justify-between")}>
-          {collapsed ? <Link href={guest ? "/" : "/app"} aria-label="Home"><LogoMark /></Link> : <Logo href={guest ? "/" : "/app"} />}
+          {collapsed ? <Link href={guest ? "/" : "/app"} aria-label="Home"><CandleMark height={22} /></Link> : <Logo href={guest ? "/" : "/app"} />}
           {!collapsed && admin && <span className="chip">Admin</span>}
         </div>
         <NavList compact={collapsed} />
