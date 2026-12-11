@@ -1,4 +1,5 @@
 import { SiteFooter, SiteHeader } from "@/components/marketing/SiteChrome";
+import { SplitReveal } from "@/components/home/Kinetic";
 
 export function PageShell({ children }: { children: React.ReactNode }) {
   return (<><SiteHeader /><main id="main">{children}</main><SiteFooter /></>);
@@ -7,12 +8,12 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 /** Page title block: section name as a quiet breadcrumb, one plain headline, one paragraph of what the page shows. */
 export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; title: string; sub?: string; children?: React.ReactNode }) {
   return (
-    <section className="border-b border-line">
-      <div className="mx-auto max-w-[1440px] px-5 pb-8 pt-10 md:px-8 md:pb-10 md:pt-12">
-        <div className="text-[13px] text-subtle">{eyebrow}</div>
-        <h1 className="mt-2 max-w-4xl text-[1.875rem] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[2.25rem]">{title}</h1>
-        {sub && <p className="mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted md:text-base">{sub}</p>}
-        {children && <div className="mt-6">{children}</div>}
+    <section className="relative border-b border-line">
+      <div className="mx-auto max-w-[1440px] px-5 pb-12 pt-16 md:px-8 md:pb-16 md:pt-24">
+        <div className="flex items-center gap-4"><span className="eyebrow text-gold">{eyebrow}</span><span className="h-px w-16 bg-gold/50" /></div>
+        <SplitReveal as="h1" immediate delay={0.1} stagger={0.035} text={title} className="mt-6 block max-w-5xl font-display text-[2.2rem] font-medium leading-[1.06] tracking-[-0.032em] md:text-[3.5rem]" />
+        {sub && <p className="mt-6 max-w-3xl animate-fade-up text-[1rem] leading-relaxed text-muted [animation-delay:.5s] md:text-[1.06rem]">{sub}</p>}
+        {children && <div className="mt-8 animate-fade-up [animation-delay:.7s]">{children}</div>}
       </div>
     </section>
   );
@@ -20,12 +21,12 @@ export function PageHero({ eyebrow, title, sub, children }: { eyebrow: string; t
 
 export function Block({ eyebrow, title, sub, children, id }: { eyebrow?: string; title: string; sub?: string; children: React.ReactNode; id?: string }) {
   return (
-    <section id={id} className="scroll-mt-20 border-b border-line py-10 md:py-14">
+    <section id={id} className="scroll-mt-24 border-b border-line py-14 md:py-20">
       <div className="mx-auto max-w-[1440px] px-5 md:px-8">
-        {eyebrow && <div className="text-[13px] text-subtle">{eyebrow}</div>}
-        <h2 className="mt-1 text-xl font-semibold tracking-[-0.015em] md:text-[1.5rem]">{title}</h2>
-        {sub && <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted md:text-[0.9375rem]">{sub}</p>}
-        <div className="mt-6">{children}</div>
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+        <SplitReveal as="h2" stagger={0.03} text={title} className="mt-3 block font-display text-[1.6rem] font-medium leading-[1.12] tracking-[-0.025em] md:text-[2.1rem]" />
+        {sub && <p className="mt-3 max-w-3xl text-[0.95rem] leading-relaxed text-muted">{sub}</p>}
+        <div className="mt-8">{children}</div>
       </div>
     </section>
   );

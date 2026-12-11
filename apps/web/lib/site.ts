@@ -1,4 +1,4 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://wowcars777.github.io/tradingwave16").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://devcognix.github.io/tradingwave18").replace(/\/$/, "");
 export const SITE_NAME = "TradingWave";
 export const TAGLINE = "Indian market data, backtesting and paper trading";
 export const ROUTES = [

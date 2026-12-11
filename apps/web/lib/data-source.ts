@@ -3,7 +3,7 @@
    Read through a CDN chain that fails over automatically: raw.githubusercontent.com -> jsDelivr. */
 import { useSyncExternalStore } from "react";
 
-export const DATA_REPO = (process.env.NEXT_PUBLIC_DATA_REPO || "WowCars777/tradingwave16").replace(/^\/+|\/+$/g, "");
+export const DATA_REPO = (process.env.NEXT_PUBLIC_DATA_REPO || "Devcognix/tradingwave18").replace(/^\/+|\/+$/g, "");
 export const DATA_BRANCH = process.env.NEXT_PUBLIC_DATA_BRANCH || "data";
 export const DATA_BASES: { id: string; label: string; base: string }[] = [
   { id: "raw", label: "GitHub raw (data branch)", base: `https://raw.githubusercontent.com/${DATA_REPO}/${DATA_BRANCH}/v1` },

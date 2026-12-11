@@ -11,6 +11,7 @@ import { cn } from "@/lib/format";
 import { FOOTER, MARKET_LINKS, PLATFORM_LINKS, PRIMARY_NAV } from "@/components/site/nav";
 import { ConsentBanner } from "@/components/site/Consent";
 import { FeedPill } from "@/components/market/FeedPill";
+import { SmoothScroll } from "@/components/site/SmoothScroll";
 
 type MenuKey = "markets" | "platform" | null;
 
@@ -45,7 +46,7 @@ export function SiteHeader() {
   const authed = status === "authed" || status === "offline";
   const closeT = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
+    const on = () => setScrolled(window.scrollY > 24);
     on(); window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
@@ -57,11 +58,14 @@ export function SiteHeader() {
   const enter = (m: MenuKey) => { if (closeT.current) clearTimeout(closeT.current); setMenu(m); };
   const leave = () => { closeT.current = setTimeout(() => setMenu(null), 140); };
   const active = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const overlay = pathname === "/" && !scrolled && !open && !menu;
 
   return (
-    <header className={cn("sticky top-0 z-40 border-b transition-all duration-300", scrolled ? "border-line bg-bg" : "border-line bg-bg")}>
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 md:px-8">
-        <Logo />
+    <header className={cn("sticky top-0 z-40 border-b transition-[background-color,border-color,color,backdrop-filter] duration-500",
+      overlay ? "border-white/10 bg-transparent text-white [--gold:217_183_126] [&_.text-muted]:text-white/70 [&_.text-fg]:text-white" : "border-line bg-bg/85 text-fg backdrop-blur-xl backdrop-saturate-150")}>
+      <SmoothScroll />
+      <div className="mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between gap-4 px-5 md:px-8">
+        <Logo tone={overlay ? "light" : undefined} />
         <nav aria-label="Primary" className="hidden items-center lg:flex">
           {PRIMARY_NAV.map((n) => (
             <div key={n.href} className={cn("relative", n.wide && "hidden min-[1380px]:block")} onMouseEnter={() => n.menu && enter(n.menu)} onMouseLeave={() => n.menu && leave()}>
@@ -73,7 +77,7 @@ export function SiteHeader() {
               ) : (
                 <Link href={n.href} className={cn("group relative block whitespace-nowrap rounded-[4px] px-2 py-2 text-[13px] font-medium transition-colors min-[1560px]:px-2.5", active(n.href) ? "text-fg" : "text-muted hover:text-fg")}>
                   {n.label}
-                  <span className={cn("absolute inset-x-2 -bottom-[13px] h-0.5 bg-fg", active(n.href) ? "block" : "hidden")} />
+                  <span className={cn("absolute inset-x-2 -bottom-[21px] h-px bg-gold", active(n.href) ? "block" : "hidden")} />
                 </Link>
               )}
               <AnimatePresence>{n.menu && menu === n.menu && <MegaMenu which={n.menu} onClose={() => setMenu(null)} />}</AnimatePresence>
@@ -87,11 +91,11 @@ export function SiteHeader() {
             <Link href="/app" className="btn-primary hidden h-9 whitespace-nowrap sm:inline-flex">Open dashboard <ArrowRight size={14} /></Link>
           ) : (
             <>
-              <Link href="/login" className="btn hidden h-9 whitespace-nowrap text-muted hover:text-fg sm:inline-flex">Sign in</Link>
-              <Link href="/signup" className="btn-primary hidden h-9 whitespace-nowrap sm:inline-flex">Sign up</Link>
+              <Link href="/login" className={cn("btn hidden h-9 whitespace-nowrap sm:inline-flex", overlay ? "text-white/80 hover:text-white" : "text-muted hover:text-fg")}>Sign in</Link>
+              <Link href="/signup" className={cn("hidden h-9 whitespace-nowrap sm:inline-flex", overlay ? "btn-gold" : "btn-primary")}>Sign up</Link>
             </>
           )}
-          <button className="btn-ghost h-9 w-9 !p-0 lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)}>
+          <button className={cn("btn-ghost h-9 w-9 !p-0 lg:hidden", overlay && "border-white/25 text-white hover:bg-white/10")} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)}>
             {open ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
@@ -100,7 +104,7 @@ export function SiteHeader() {
         {open && (
           <motion.nav id="mobile-nav" aria-label="Mobile" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }}
             className="overflow-hidden border-t border-line bg-bg lg:hidden">
-            <div className="max-h-[calc(100vh-4rem)] overflow-y-auto px-5 py-4">
+            <div data-lenis-prevent className="max-h-[calc(100vh-4.5rem)] overflow-y-auto px-5 py-4">
               <div className="mb-2 text-[13px] font-semibold">Markets</div>
               <ul className="grid grid-cols-2 gap-1">
                 {MARKET_LINKS.map((l) => <li key={l.href}><Link href={l.href} className="block rounded-[4px] px-2 py-2 text-sm hover:bg-raised">{l.label}</Link></li>)}
@@ -127,27 +131,31 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="relative border-t border-line">
-      <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-8">
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_3fr]">
+    <footer className="dark relative overflow-hidden border-t border-line bg-bg text-fg">
+      <div aria-hidden="true" className="rule-gold" />
+      <div className="mx-auto max-w-[1440px] px-5 pb-12 pt-20 md:px-8">
+        <div className="grid gap-14 lg:grid-cols-[1.3fr_3fr]">
           <div>
             <Logo />
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">Market data, backtesting and paper trading for Indian traders. Built in India.</p>
-            <div className="mt-6">
-              <div className="mb-1 text-[13px] text-subtle">Phone</div>
-              <a href="tel:+919019088160" className="num text-sm text-fg hover:text-accent">+91 901 908 8160</a>
+            <p className="mt-5 max-w-xs font-serif text-[1.35rem] italic leading-snug text-fg/85">Market data with provenance. Trading with discipline.</p>
+            <div className="mt-8">
+              <div className="eyebrow mb-1.5">Desk</div>
+              <a href="tel:+919019088160" className="num link-u text-sm text-fg">+91 901 908 8160</a>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
             {FOOTER.map((col) => (
               <div key={col.title}>
-                <div className="mb-3 text-[13px] font-semibold text-fg">{col.title}</div>
-                <ul className="space-y-2 text-sm text-muted">
-                  {col.links.map(([l, href]) => <li key={href}><Link href={href} className="transition hover:text-fg">{l}</Link></li>)}
+                <div className="eyebrow mb-4">{col.title}</div>
+                <ul className="space-y-2.5 text-sm text-muted">
+                  {col.links.map(([l, href]) => <li key={href}><Link href={href} className="link-u transition-colors hover:text-fg">{l}</Link></li>)}
                 </ul>
               </div>
             ))}
           </div>
+        </div>
+        <div aria-hidden="true" className="mt-20 select-none overflow-hidden">
+          <div className="whitespace-nowrap font-display text-[16vw] font-medium leading-[0.8] tracking-[-0.05em] text-fg/[0.045] lg:text-[13.5rem]">Trading<span className="font-serif italic">Wave</span></div>
         </div>
       </div>
       <div className="border-t border-line">

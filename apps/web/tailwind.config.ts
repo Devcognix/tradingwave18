@@ -17,6 +17,8 @@ export default {
         subtle: v("subtle"),
         accent: v("accent"),
         accent2: v("accent-2"),
+        gold: v("gold"),
+        navy: v("navy"),
         up: v("up"),
         down: v("down"),
         warn: v("warn"),
@@ -24,9 +26,10 @@ export default {
       fontFamily: {
         sans: ["var(--font-sans)", "var(--font-sans-ext)", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
-        display: ["var(--font-sans)", "var(--font-sans-ext)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
       },
-      borderRadius: { lg: "6px", xl: "6px", "2xl": "8px", "3xl": "8px" },
+      borderRadius: { md: "4px", lg: "5px", xl: "6px", "2xl": "8px", "3xl": "10px" },
       fontSize: { "display": ["clamp(1.9rem, 3.2vw, 2.6rem)", { lineHeight: "1.15", letterSpacing: "-0.02em" }] },
       boxShadow: {
         glass: "0 8px 24px -12px rgb(var(--shadow) / 0.25)",

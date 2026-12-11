@@ -2,7 +2,7 @@
 
 **Trade Smarter. Automate Better.**
 
-> **v15 — real data only.** Every number on the public site is real and labelled (LIVE / DELAYED / MARKET CLOSED / STALE): NIFTY 50, SENSEX, BANK NIFTY, FINNIFTY, NIFTY IT, Midcap 100, India VIX, all 50 NIFTY 50 stocks, global indices, commodity futures, FX, news and the economic calendar come from a scheduled GitHub Actions pipeline with per-instrument failover; crypto streams live in the browser; backtesting, paper trading and WaveAI work with no API key and no backend. Live site: **https://wowcars777.github.io/tradingwave16/** · details: [docs/12-v15-real-data.md](docs/12-v15-real-data.md) · status: [/data-sources](https://wowcars777.github.io/tradingwave16/data-sources/).
+> **v15 — real data only.** Every number on the public site is real and labelled (LIVE / DELAYED / MARKET CLOSED / STALE): NIFTY 50, SENSEX, BANK NIFTY, FINNIFTY, NIFTY IT, Midcap 100, India VIX, all 50 NIFTY 50 stocks, global indices, commodity futures, FX, news and the economic calendar come from a scheduled GitHub Actions pipeline with per-instrument failover; crypto streams live in the browser; backtesting, paper trading and WaveAI work with no API key and no backend. Live site: **https://devcognix.github.io/tradingwave18/** · details: [docs/12-v15-real-data.md](docs/12-v15-real-data.md) · status: [/data-sources](https://devcognix.github.io/tradingwave18/data-sources/).
 
 TradingWave is a premium, AI-powered, multi-market algorithmic trading SaaS platform. Traders create strategies (visually, in natural language or in code), backtest them on historical data, rehearse them in paper trading, and deploy them live through supported broker accounts — subject to regulatory and broker permissions.
 
@@ -196,7 +196,7 @@ exchanges: `python services/api/scripts/market_smoke.py`. All variables are in [
 
 ## Live demo (GitHub Pages)
 
-The web front end is published at **https://wowcars777.github.io/tradingwave16/**. It is a static build that works fully
+The web front end is published at **https://devcognix.github.io/tradingwave18/**. It is a static build that works fully
 without the API: market data comes from the `data` branch (workflow `Market data`), and Terminal, Backtest lab, Paper
 trading and WaveAI run in the browser for signed-out visitors (`/app/terminal`, `/app/backtest`, `/app/paper`,
 `/app/waveai`). The API set through the repository variable `NEXT_PUBLIC_API_URL` (default
